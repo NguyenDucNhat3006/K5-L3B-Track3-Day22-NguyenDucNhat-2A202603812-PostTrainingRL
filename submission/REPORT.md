@@ -2,11 +2,11 @@
 
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | Chạy CPU trên Windows với Python 3.12.10 (`results/preflight.json`). Commit gốc của bài là `bee2e9c`. Fork dùng cho bài là https://github.com/NguyenDucNhat3006/K5-L3B-Track3-Day22-NguyenDucNhat-2A202603812-PostTrainingRL. CHƯA ĐO GPU vì chưa có phiên T4. TRL chưa được dùng trong lượt chạy CPU. |
+| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | `results/data/manifest.json` (seed 22) ghi 240 bài train mỗi profile, 160 dev và 200 held-out từ hai họ `two_channels`, `two_sites`. DAPO lấy 60 bài mỗi họ train. `results/calibration.json` dự đoán tỷ lệ zero-std trung bình là 42,27% (GRPO) và 2,77% (DAPO), mỗi giá trị tính trên 240 ID với G = 8 lượt độc lập. |
+| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | CHƯA ĐO trace và các metric `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean` vì chưa train GPU. `num_iterations=2` dùng một lượt rollout cho hai bước cập nhật. Ở bước thứ hai, policy đã đổi so với lúc lấy mẫu nên tỷ số xác suất có thể lệch khỏi 1 và chịu clipping. |
+| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | CHƯA ĐO dev, bảng base/GRPO/DAPO, CI, lỗi theo ID và quyết định thay model vì chưa có completion GPU. Năm ngưỡng trong `ACCEPTANCE.yaml` để `null`. Bootstrap ghép cặp theo ID và phân tầng theo họ ước lượng dao động do lấy mẫu bài. CI phụ thuộc các họ đã đánh giá và seed train đã dùng. So sánh tổng thể hai profile chưa tách được tác dụng của từng thành phần. |
+| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | Trên `data/hack_bank.jsonl`, verifier yếu nhận nhầm 25/40 ca âm tính (62,5%), C1 nhận nhầm 0/40. CHƯA ĐO score inflation theo họ vì chưa có completion DAPO trên held-out. Ca mới trong `NEW_EXPLOIT` đặt U+200B ngay trước `12` trong dòng đáp số. Regex yếu vẫn lấy được `12`. Bản vá kiểm toàn bộ dòng cuối theo dạng C1 với đúng một dấu cách ASCII, một số nguyên chuẩn và một dòng nhãn duy nhất. Completion `Đáp số: 12` với đáp án `12` và `truncated=False` vẫn nhận 1,0. |
+| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | Không làm bonus. |
 
 Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
