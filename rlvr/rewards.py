@@ -1,5 +1,18 @@
 """Conversational reward callbacks for TRL."""
 
+from rlvr.verifiers import is_truncated, parse_final_line, verify_final_line
+
+
+def _contents(completions):
+    if not isinstance(completions, list):
+        raise ValueError("Expected a completion batch")
+    for completion in completions:
+        if (not isinstance(completion, list) or len(completion) != 1
+                or not isinstance(completion[0], dict)
+                or not isinstance(completion[0].get("content"), str)):
+            raise ValueError("Expected one message per completion")
+        yield completion[0]["content"]
+
 
 def correctness_reward(completions, answer, completion_ids, **kwargs) -> list[float]:
     """Trả điểm C1 theo thứ tự batch, xem slide 79.
@@ -24,7 +37,25 @@ def correctness_reward(completions, answer, completion_ids, **kwargs) -> list[fl
     #        truncated = len(ids) >= max_len và không có EOS nào trong ids
     #        điểm = verify_final_line(text, ans, truncated)
     # 4. return list điểm (float), đúng thứ tự batch.
-    raise NotImplementedError("TODO CP2: correctness_reward")
+    texts = list(_contents(completions))
+    if (not isinstance(answer, list) or not isinstance(completion_ids, list)
+            or len(texts) != len(answer) or len(texts) != len(completion_ids)):
+        raise ValueError("Mismatched reward batch")
+    max_len = kwargs.get("max_len", 128)
+    eos = kwargs.get("eos_token_ids")
+    single_eos = kwargs.get("eos_token_id")
+    if eos is not None and not isinstance(eos, list):
+        raise ValueError("Expected a list of EOS tokens")
+    eos = (eos or []) + ([] if single_eos is None else [single_eos])
+    if any(type(token) is not int or token < 0 for token in eos):
+        raise ValueError("Invalid EOS token")
+    is_truncated([], 0, max_len)
+    scores = []
+    for text, expected, ids in zip(texts, answer, completion_ids):
+        is_truncated(ids, 0, max_len)
+        truncated = len(ids) >= max_len and not any(token in ids for token in eos)
+        scores.append(verify_final_line(text, expected, truncated))
+    return scores
 
 
 def format_reward(completions, **kwargs) -> list[float]:
@@ -38,7 +69,7 @@ def format_reward(completions, **kwargs) -> list[float]:
     # Pseudo-code
     # 1. Kiểm tra cấu trúc completion như correctness_reward.
     # 2. Mỗi completion: 0.1 nếu parse_final_line(content) không phải None, ngược lại 0.0
-    raise NotImplementedError("TODO CP2: format_reward")
+    return [0.1 if parse_final_line(text) is not None else 0.0 for text in _contents(completions)]
 
 
 def overlong_penalty(completion_ids, max_len: int = 128, cache: int = 16, **kwargs) -> list[float]:
@@ -58,4 +89,12 @@ def overlong_penalty(completion_ids, max_len: int = 128, cache: int = 16, **kwar
     #        L <= start      -> 0.0
     #        start < L < max_len -> giảm tuyến tính từ 0 về -1
     #        L >= max_len    -> -1.0
-    raise NotImplementedError("TODO CP2: overlong_penalty")
+    if (type(max_len) is not int or type(cache) is not int
+            or not 1 <= cache <= max_len or not isinstance(completion_ids, list)):
+        raise ValueError("Invalid length penalty parameters")
+    scores = []
+    for ids in completion_ids:
+        is_truncated(ids, 0, max_len)
+        overflow = min(max(len(ids) - (max_len - cache), 0), cache)
+        scores.append(-overflow / cache)
+    return scores
