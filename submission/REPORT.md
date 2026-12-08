@@ -1,5 +1,9 @@
 # Báo cáo Day 22
 
+**Họ và tên** Nguyễn Đức Nhật
+
+**MSSV** `2A202603812`
+
 | Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
 |---|---|
 | 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | Train và sinh completion trên Kaggle Tesla T4 (sm_75, fp16), Python 3.13.16, TRL 1.19.0 và Torch 2.11.0+cu130 theo `results/own/manifest.json`. Run dev dùng commit `493b687`, seed train 22. Tự chấm trên Windows với Python 3.12.10. Fork https://github.com/NguyenDucNhat3006/K5-L3B-Track3-Day22-NguyenDucNhat-2A202603812-PostTrainingRL. |

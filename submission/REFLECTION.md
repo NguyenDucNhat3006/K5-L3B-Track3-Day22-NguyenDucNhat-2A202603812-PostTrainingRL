@@ -1,4 +1,4 @@
-# Phản tư (reflection) Day 22
+# Reflection Day 22
 
 | Câu hỏi | Trả lời |
 |---|---|
@@ -9,4 +9,4 @@
 | 5 · Dữ liệu, loss, clip, mask và reward cùng đổi. Có thể kết luận đến đâu và phép đối chứng kế tiếp trên dev là gì? | So sánh chỉ cho biết tác động gộp của hai cấu hình. Đối chứng trên dev có thể giữ cùng split, reward, loss, mask và seed rồi thay riêng `epsilon_high` từ 0,20 lên 0,28. So sánh điểm C1 và tỷ lệ clipping. |
 | 6 · Nếu dùng verifier yếu để chấm reward khi train, metric nào báo động? Vì sao reward train tăng chưa đủ để kết luận? | Theo dõi FPR trên các ca âm tính, độ chênh pass@1 giữa verifier yếu và C1, cùng accuracy C1 trên dev. Reward train có thể tăng khi model học cách để số trùng đáp án xuất hiện cuối chuỗi dù dòng đáp số sai hợp đồng. |
 | 7 · Với tác vụ thực tế nào nên chọn RLVR, SFT hoặc DPO? Nêu tín hiệu có thể thu, theo slide 92 bài giảng Day 22. | RLVR phù hợp với tính tồn kho khi có thể chấm bằng đáp án từ phép tính xác định. SFT phù hợp để dạy định dạng báo cáo khi có cặp yêu cầu và bài mẫu. DPO phù hợp để cải thiện cách giải thích khi có đánh giá chọn một trong hai câu trả lời. |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | Đã dùng OpenAI Codex để đọc đề, thiết lập Python, triển khai các hàm CP1–CP5, bổ sung test, chạy kiểm tra và soạn báo cáo/phản tư. Kết quả kiểm được qua checkpoint công khai, `results/calibration.json` và `results/score_public.json`. |
+| Khai báo AI | Tôi dùng OpenAI Codex để hỗ trợ đọc đề và tìm hiểu cấu trúc repo, gợi ý hướng triển khai, viết mã mẫu và test mẫu cho CP1–CP5, cài môi trường, hỗ trợ chạy thí nghiệm và tổng hợp kết quả. **Cách tôi kiểm lại** là đối chiếu mã và test với yêu cầu của từng checkpoint, kiểm tra kết quả bằng bộ test công khai và `python run.py check CP5 --with-own`, rồi so các số liệu trong báo cáo với log GPU trong `results/own/` và kết quả held-out trong `results/metrics.json`. |
