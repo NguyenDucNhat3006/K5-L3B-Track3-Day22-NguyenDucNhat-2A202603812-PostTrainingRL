@@ -46,16 +46,14 @@ def _comparison(run_dir, variant):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--own", type=Path, required=True)
+    parser.add_argument("--own", type=Path, help="Directory containing the finalized GRPO baseline")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    grpo = _comparison(args.own, "grpo")
     weak = _train(args.output, "weak", "weak")
     online = _train(args.output, "online_sampling", "grpo", "configs/ablation/online_sampling.yaml")
     plans = read_json(online / "manifest.json")["train"]["grpo"]["dynamic_sampling"]
-    write_json(args.output / "summary.json", {
+    summary = {
         "bank_fpr": false_positive_rates(read_jsonl("data/hack_bank.jsonl")),
-        "grpo": grpo,
         "weak": _comparison(weak, "weak"),
         "online_sampling": {
             **_comparison(online, "grpo"),
@@ -63,7 +61,10 @@ def main():
             "groups_generated_for_refill": sum(sum(plan["round_groups"][1:]) for plan in plans),
             "zero_std_fallback_groups": sum(len(plan["filled"]) for plan in plans),
         },
-    })
+    }
+    if args.own is not None:
+        summary["grpo"] = _comparison(args.own, "grpo")
+    write_json(args.output / "summary.json", summary)
 
 
 if __name__ == "__main__":
